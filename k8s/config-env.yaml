@@ -1,0 +1,30 @@
+# 1. SHARED CONFIGURATION (Non-Sensitive)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lastmile-config
+  namespace: lastmile
+data:
+  # Database Connection Info (Internal DNS)
+  DB_HOST: "lastmile-db-postgresql"
+  DB_PORT: "5432"
+  DB_USER: "postgres"
+  
+  # Redis Connection Info (Internal DNS)
+  REDIS_HOST: "lastmile-redis-master"
+  REDIS_PORT: "6379"
+
+---
+
+# 2. SHARED SECRETS (Sensitive)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lastmile-secrets
+  namespace: lastmile
+type: Opaque
+stringData:
+  # The password we set in Phase 3
+  DB_PASSWORD: "YOUR_PASSWORD_HERE"
+  # The key used for signing JWTs
+  SECRET_KEY: "YOUR_KEY_HERE"

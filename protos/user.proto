@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package user;
+
+import "common.proto";
+
+service UserService {
+    // 1. SIGNUP
+    rpc Register (RegisterRequest) returns (RegisterResponse);
+
+    // 2. LOGIN
+    rpc Login (LoginRequest) returns (LoginResponse);
+    
+    // 3. VALIDATION (For Gateway)
+    rpc ValidateToken (TokenRequest) returns (TokenResponse);
+
+    // 4. PROFILE FETCH (NEW: Needed for Notifications/UI)
+    rpc GetUser (GetUserRequest) returns (GetUserResponse);
+}
+
+message RegisterRequest {
+    string name = 1;
+    string email = 2;
+    string password = 3;
+    common.UserRole role = 4;
+    string phone = 5;
+}
+
+message RegisterResponse {
+    string user_id = 1;
+    bool success = 2;
+}
+
+message LoginRequest {
+    string email = 1;
+    string password = 2;
+}
+
+message LoginResponse {
+    string token = 1;
+    string user_id = 2;
+    common.UserRole role = 3;
+}
+
+message TokenRequest {
+    string token = 1;
+}
+
+message TokenResponse {
+    bool valid = 1;
+    string user_id = 2;
+    common.UserRole role = 3;
+}
+
+// --- NEW MESSAGES ---
+message GetUserRequest {
+    string user_id = 1;
+}
+
+message GetUserResponse {
+    string id = 1;
+    string name = 2;
+    string email = 3;
+    common.UserRole role = 4;
+    string phone = 5;
+}

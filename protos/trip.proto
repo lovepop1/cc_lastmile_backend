@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package trip;
+
+import "common.proto";
+
+service TripService {
+    rpc CreateTrip (CreateTripRequest) returns (CreateTripResponse);
+    rpc UpdateTripMatch (MatchUpdate) returns (common.StatusResponse);
+    rpc GetTrip (TripIdRequest) returns (TripDetails);
+    rpc CompleteTrip (TripIdRequest) returns (common.StatusResponse);
+    rpc CancelTrip (TripIdRequest) returns (common.StatusResponse);
+    rpc GetDriverTrips (DriverTripsRequest) returns (DriverTripsResponse);
+    rpc StartRide (StartRideRequest) returns (common.StatusResponse);
+}
+
+message CreateTripRequest {
+    string rider_id = 1;
+    string pickup_station_id = 2;
+    string drop_destination = 3;
+    string arrival_time = 4;
+    common.VehicleType requested_vehicle_type = 5; 
+}
+
+message CreateTripResponse {
+    string trip_id = 1;
+}
+
+message MatchUpdate {
+    string trip_id = 1;
+    string driver_id = 2;
+}
+
+message TripIdRequest {
+    string trip_id = 1;
+}
+
+message TripDetails {
+    string trip_id = 1;
+    string status = 2;
+    string driver_id = 3;
+    string pickup_station_id = 4;
+}
+
+message DriverTripsRequest {
+    string driver_id = 1;
+}
+
+message TripSummary {
+    string trip_id = 1;
+    string rider_id = 2;
+    string drop_destination = 3;
+    string status = 4;
+    string pickup_station_id = 5;
+}
+
+message DriverTripsResponse {
+    repeated TripSummary trips = 1;
+}
+
+message StartRideRequest {
+    string driver_id = 1;
+}

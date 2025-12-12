@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-service
+  namespace: lastmile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway-service
+  template:
+    metadata:
+      labels:
+        app: gateway-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        # Command to start FastAPI using Uvicorn
+        command: ["uvicorn", "services.gateway.main:app", "--host", "0.0.0.0", "--port", "8000"]
+        ports:
+        - containerPort: 8000
+        env:
+        # POINTING TO K8S DNS NAMES (defined in deployments.yaml)
+        - name: USER_SERVICE_HOST
+          value: "user-service:50051"
+        - name: STATION_SERVICE_HOST
+          value: "station-service:50052"
+        - name: DRIVER_SERVICE_HOST
+          value: "driver-service:50053"
+        - name: TRIP_SERVICE_HOST
+          value: "trip-service:50054"
+        - name: MATCHING_SERVICE_HOST
+          value: "matching-service:50055"
+        - name: NOTIFICATION_SERVICE_HOST
+          value: "notification-service:50056"
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-service
+  namespace: lastmile
+spec:
+  # LoadBalancer exposes this IP to your Windows Host
+  type: LoadBalancer
+  selector:
+    app: gateway-service
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP

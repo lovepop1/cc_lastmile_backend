@@ -1,0 +1,280 @@
+# ====================================================
+# 1. USER SERVICE (Port 50051)
+# ====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: lastmile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        command: ["python", "services/user/server.py"]
+        ports:
+        - containerPort: 50051
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service # DNS: user-service.lastmile.svc.cluster.local
+  namespace: lastmile
+spec:
+  selector:
+    app: user-service
+  ports:
+  - port: 50051
+    targetPort: 50051
+
+---
+# ====================================================
+# 2. STATION SERVICE (Port 50052)
+# ====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: station-service
+  namespace: lastmile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: station-service
+  template:
+    metadata:
+      labels:
+        app: station-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        command: ["python", "services/station/server.py"]
+        ports:
+        - containerPort: 50052
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: station-service
+  namespace: lastmile
+spec:
+  selector:
+    app: station-service
+  ports:
+  - port: 50052
+    targetPort: 50052
+
+---
+# ====================================================
+# 3. DRIVER SERVICE (Port 50053)
+# ====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: driver-service
+  namespace: lastmile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: driver-service
+  template:
+    metadata:
+      labels:
+        app: driver-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        command: ["python", "services/driver/server.py"]
+        ports:
+        - containerPort: 50053
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: driver-service
+  namespace: lastmile
+spec:
+  selector:
+    app: driver-service
+  ports:
+  - port: 50053
+    targetPort: 50053
+
+---
+# ====================================================
+# 4. TRIP SERVICE (Port 50054)
+# ====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trip-service
+  namespace: lastmile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trip-service
+  template:
+    metadata:
+      labels:
+        app: trip-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        command: ["python", "services/trip/server.py"]
+        ports:
+        - containerPort: 50054
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: trip-service
+  namespace: lastmile
+spec:
+  selector:
+    app: trip-service
+  ports:
+  - port: 50054
+    targetPort: 50054
+
+---
+# ====================================================
+# 5. MATCHING SERVICE (Port 50055)
+# ====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matching-service
+  namespace: lastmile
+spec:
+  replicas: 1 
+  selector:
+    matchLabels:
+      app: matching-service
+  template:
+    metadata:
+      labels:
+        app: matching-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        command: ["python", "services/matching/server.py"]
+        
+        # --- ADD THIS BLOCK START ---
+        resources:
+          requests:
+            cpu: "50m"    # 0.05 CPU (Baseline)
+            memory: "64Mi"
+          limits:
+            cpu: "250m"   # 0.25 CPU (Max Cap)
+            memory: "256Mi"
+        # --- ADD THIS BLOCK END ---
+        
+        ports:
+        - containerPort: 50055
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: TRIP_SERVICE_HOST
+          value: "trip-service:50054"
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: matching-service
+  namespace: lastmile
+spec:
+  selector:
+    app: matching-service
+  ports:
+  - port: 50055
+    targetPort: 50055
+---
+# ====================================================
+# 6. NOTIFICATION SERVICE (Port 50056)
+# ====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: lastmile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+      - name: server
+        image: lastmile-backend:v1
+        imagePullPolicy: Never
+        command: ["python", "services/notification/server.py"]
+        ports:
+        - containerPort: 50056
+        envFrom:
+        - configMapRef:
+            name: lastmile-config
+        - secretRef:
+            name: lastmile-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: lastmile
+spec:
+  selector:
+    app: notification-service
+  ports:
+  - port: 50056
+    targetPort: 50056

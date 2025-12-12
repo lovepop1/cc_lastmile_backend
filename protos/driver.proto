@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package driver;
+
+import "common.proto";
+
+service DriverService {
+    // Driver starts the day: "I am going from Indiranagar -> Domlur"
+    rpc RegisterRoute (RouteRequest) returns (common.StatusResponse);
+    
+    // Driver Phone sends this every 5 seconds: "My GPS is <lat, lon>"
+    rpc UpdateLocation (LocationUpdate) returns (common.StatusResponse);
+
+    rpc GetDriverLocation (DriverLocationRequest) returns (LocationUpdate);
+
+    rpc UpdateDriverStatus (DriverStatusRequest) returns (common.StatusResponse);
+}
+
+message RouteRequest {
+    string driver_id = 1;
+    string target_station_id = 2; // Where are they picking up?
+    repeated string stops = 3;    // List of destinations
+    common.VehicleType vehicle_type = 4;
+    int32 total_seats = 5;
+}
+
+message LocationUpdate {
+    string driver_id = 1;
+    common.Location location = 2;
+}
+
+message DriverLocationRequest {
+    string driver_id = 1;
+}
+
+message DriverStatusRequest {
+    string driver_id = 1;
+    string status = 2; // "ONLINE", "BUSY", "OFFLINE"
+}

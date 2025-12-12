@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package matching;
+
+import "common.proto";
+
+service MatchingService {
+    // Triggered by Location Service when a driver enters a geofence
+    rpc TriggerMatch (MatchRequest) returns (common.StatusResponse);
+}
+
+message MatchRequest {
+    string station_id = 1; // The station where the matching needs to happen
+}

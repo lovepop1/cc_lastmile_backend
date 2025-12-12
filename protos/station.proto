@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package station;
+
+import "common.proto";
+
+service StationService {
+    // Returns a list of all metro stations (for the Rider Dropdown)
+    rpc GetAllStations (Empty) returns (StationList);
+    
+    // Used by Matching Service to get specific station coordinates
+    rpc GetStation (StationRequest) returns (StationData);
+}
+
+message Empty {}
+
+message StationRequest {
+    string station_id = 1;
+}
+
+message StationData {
+    string id = 1;
+    string name = 2;
+    common.Location location = 3; // Uses the shared Location message
+}
+
+message StationList {
+    repeated StationData stations = 1;
+}

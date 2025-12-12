@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package rider;
+
+import "common.proto";
+
+service RiderService {
+    // Rider says: "I will be at MG Road Metro at 9:00 AM going to Brigade Rd"
+    rpc RequestRide (RideRequest) returns (RideResponse);
+    
+    // Polls to check: "Did I get a driver yet?"
+    rpc GetRideStatus (StatusRequest) returns (RideStatusResponse);
+}
+
+message RideRequest {
+    string rider_id = 1;
+    string pickup_station_id = 2;
+    string drop_destination = 3;
+    string arrival_time_iso = 4; // ISO 8601 String (e.g., "2023-11-20T09:00:00")
+    common.VehicleType requested_vehicle_type = 5; // Optional
+}
+
+message RideResponse {
+    bool success = 1;
+    string trip_id = 2; // Returns the Trip ID so they can track it
+    string message = 3;
+}
+
+message StatusRequest {
+    string trip_id = 1;
+}
+
+message RideStatusResponse {
+    string status = 1; // REQUESTED, MATCHED, etc.
+    string driver_id = 2; // Empty if not matched yet
+}

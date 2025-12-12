@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package notification;
+
+import "common.proto";
+
+service NotificationService {
+    // Internal: Called by Trip/Matching service to push an alert to a user
+    rpc SendNotification (NotificationRequest) returns (common.StatusResponse);
+    
+    // Frontend: Connects here to receive a stream of updates (SSE style)
+    rpc Subscribe (SubscribeRequest) returns (stream NotificationMessage);
+}
+
+message NotificationRequest {
+    string user_id = 1; // Who gets the message?
+    string message = 2; // "Driver Ramesh is 2 mins away"
+}
+
+message SubscribeRequest {
+    string user_id = 1;
+}
+
+message NotificationMessage {
+    string message = 2;
+    string timestamp = 3;
+}

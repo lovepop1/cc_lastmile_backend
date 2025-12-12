@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package common;
+
+// 1. Standardizing Location
+// Used by Driver Service (for updates) and Station Service (for coordinates).
+message Location {
+    double latitude = 1;
+    double longitude = 2;
+}
+
+// 2. Standardizing User Roles
+// Must match the PostgreSQL ENUM in user_db.
+enum UserRole {
+    ROLE_UNSPECIFIED = 0; // Protobuf enums must start with 0
+    RIDER = 1;
+    DRIVER = 2;
+}
+
+// 3. Standardizing Vehicle Types
+// Must match the PostgreSQL ENUM in driver_db.
+enum VehicleType {
+    TYPE_UNSPECIFIED = 0;
+    HATCHBACK = 1;
+    SEDAN_AC = 2;
+    SUV = 3;
+    LUXURY = 4;
+    VAN = 5;
+    AUTO = 6;
+}
+
+// 4. Standard Response
+// A generic response for RPCs that just need to say "OK" or "Failed".
+message StatusResponse {
+    bool success = 1;
+    string message = 2;
+}
